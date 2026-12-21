@@ -82,8 +82,3 @@ Vercel serves the static frontend; it does not run this project's PHP API or MyS
 
 **Security:** the current API has no authentication. CORS only controls browser access; it does not stop direct API requests. Do not expose real fleet or personal data publicly until authentication and authorization have been added or the backend has been access-restricted. Keep database credentials on the PHP server and never put them in `config.js`.
 
-## Team
-
-* Muhammad Abdullah
-* Abdullah Khalid
-
