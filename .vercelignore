@@ -1,0 +1,10 @@
+api/
+database/
+docs/
+images/
+dist/
+node_modules/
+*.md
+*.test.js
+.env*
+smoke.cjs
