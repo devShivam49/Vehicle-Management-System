@@ -1,84 +1,82 @@
 ﻿# Vehicle Management System
 
-Database Management System Lab project.
+[Open the live demo](https://dist-pi-nine-35.vercel.app) · [Download the project report](docs/report.docx)
 
-A web app for businesses that run vehicle fleets, like delivery companies and rental agencies. It keeps all vehicle records in one place: maintenance, fuel, trips, spare parts, compliance and bookings.
+Manage vehicles, record trips and fuel purchases, and check maintenance costs from a single dashboard. The demo starts with an empty fleet and two placeholder drivers.
+
+**The demo saves records in this browser only.** Clearing site data removes them. A different browser, device or site address has its own records. Use sample data when trying the demo.
+
+## Try it in five minutes
+
+1. Open **Vehicles**, add a vehicle and save it.
+2. Under **Maintenance**, select the vehicle and enter a service date, type and cost.
+3. Under **Fuel Logs**, record two fill-ups for the same vehicle. Try odometer readings of 10,000 km and 10,500 km with 40 liters on the second fill-up.
+4. Open **Dashboard** to see the service cost and an estimated 12.5 km/L. Browser mode uses the distance between readings and fuel added after the first reading.
 
 ## Features
 
-* **Vehicles.** Add, delete and search vehicles by make, model or year.
-* **Maintenance.** Log and delete services and repair costs for each vehicle.
-* **Fuel logs.** Record and delete fuel purchases, cost per liter and odometer readings.
-* **Trips.** Assign drivers to trips with start and end locations.
-* **Inventory.** Track spare parts and flag stock that is running low.
-* **Compliance.** Track insurance, inspections and tax due dates.
-* **Reservations.** Book vehicles for set dates.
-* **Dashboard.** Charts for fuel efficiency and maintenance costs.
-
-## Tech stack
-
-* Frontend: HTML, Tailwind CSS, JavaScript, Chart.js
-* Backend: PHP REST API
-* Database: MySQL
-
-## Database
-
-The database has 8 tables and 2 views.
-
-| Tables | Views |
+| Tab | What you can do |
 | --- | --- |
-| Vehicle, Driver, Maintenance, FuelLog, Trip, Inventory, Compliance, Reservation | FuelEfficiency (km per liter), LowInventory (parts at or below reorder level) |
+| Dashboard | Compare fuel efficiency and maintenance costs in charts. |
+| Vehicles | Register vehicles, search by make, model or year, and remove records. |
+| Maintenance | Record services, repair dates and costs. |
+| Fuel Logs | Log liters, price per liter and odometer readings. |
+| Trips | Assign a driver and record dates, locations and distance. |
+| Inventory | Track spare parts, suppliers, quantities and reorder levels. |
+| Compliance | Record due dates and status for inspections and renewals. |
+| Reservations | Book a vehicle for a date range and record the purpose. |
 
-The SQL file creates the database and adds sample data.
-
-## Project structure
-
-```
-index.html     Frontend (all pages and the dashboard)
-api/           PHP endpoints, one for each module
-database/      SQL file with tables, views and sample data
-images/        Background image
-docs/          Project proposal
-```
+In browser mode, remove linked records before deleting a vehicle. Reservations for the same vehicle cannot share a date.
 
 ## Run locally
 
-With Node.js 22 or newer, run `npm start` and open <http://127.0.0.1:3000>. Restart after editing the source files. Run `npm test` to test the data layer. For the optional Chrome smoke test, install `npm install --no-save playwright-core` and run `node smoke.cjs` while the server is running.
+Use Node.js 22 or newer. The standalone app requires no package installation. Tailwind CSS and Chart.js load from public CDNs, so styling and charts need an internet connection.
 
-The default mode saves records in browser local storage for the current origin. It starts with two placeholder drivers. Clearing site data removes records. Add a vehicle first. Fuel efficiency needs two readings for the same vehicle. CSS and charts require internet access.
+```sh
+npm start
+```
 
-## Run with PHP and MySQL
+Open [the local app](http://127.0.0.1:3000). Restart the server after changing the source files. The server builds and serves only the frontend on the loopback interface.
 
-Change `storage` in `config.js` to `'php'` before following these steps. Browser records are separate from the database.
+## Choose a storage mode
 
+| Mode | Configuration in `config.js` | Where records live |
+| --- | --- | --- |
+| Browser (default) | `storage: 'browser'` and an empty `apiBaseUrl` | Local storage for the site |
+| Same-site PHP | `storage: 'php'` and an empty `apiBaseUrl` | MySQL through the local PHP server |
+| Separate PHP host | Set `apiBaseUrl` to the backend origin, without `/api` | MySQL through the remote API |
 
-Requirements: PHP 8+ with the `mysqli` extension and MySQL/MariaDB.
+A nonempty API origin takes precedence. Switching modes does not migrate records. The PHP dashboard uses the SQL fuel-efficiency view, so its calculation differs from browser mode.
 
-1. Start MySQL (for example, from the XAMPP Control Panel).
-2. Import `database/vehicle_management.sql` using phpMyAdmin, or run:
+### Optional PHP and MySQL setup
 
-   ```powershell
-   C:\xampp\mysql\bin\mysql.exe -u root < database\vehicle_management.sql
-   ```
+1. Install PHP 8 or newer with `mysqli` and start MySQL.
+2. Import [the SQL script](database/vehicle_management.sql) into a fresh development instance using phpMyAdmin. It creates the `vehicle_management` database, eight tables and two views. It also inserts sample records and runs example updates and deletes.
+3. Set the server environment variables `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` and `DB_NAME`. Keep database credentials out of frontend files.
+4. Choose the same-site PHP configuration above. From the project root, run `php -S 127.0.0.1:8000` and open [the PHP app](http://127.0.0.1:8000).
 
-3. From the project folder, start PHP's built-in web server:
+**Before exposing the API**, add authentication and authorization. The current endpoints allow unauthenticated reads and writes. For a separate frontend host, set `CORS_ALLOWED_ORIGIN` to its exact origin. CORS alone cannot restrict direct API access.
 
-   ```powershell
-   C:\xampp\php\php.exe -S 127.0.0.1:8000
-   ```
+## Technology and project files
 
-4. Open <http://127.0.0.1:8000>.
+| Path | Purpose |
+| --- | --- |
+| `index.html` | HTML, Tailwind CSS, JavaScript, Fetch API requests and Chart.js dashboards |
+| `config.js`, `storage.js` | Storage selection, browser persistence and API access |
+| `api/` | Core PHP REST endpoints returning JSON |
+| `database/vehicle_management.sql` | MySQL schema, sample records, views and queries |
+| `build.js`, `vercel.json` | Static build, local server and Vercel settings |
+| `storage.test.js`, `smoke.cjs` | Data tests and Chrome workflow check |
 
-The local API defaults to XAMPP's `localhost` / `root` / empty password settings. To use different database settings, set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` in the PHP server environment. API database settings are read centrally from `api/config.php`.
+## Test and deploy
 
-## Deploy the frontend to Vercel
+Run `npm test` to check browser-mode record creation, search, deletion and reporting. For a Chrome check, start the local app and run these commands in a second terminal with Chrome installed.
 
-Vercel serves the static frontend; it does not run this project's PHP API or MySQL database. Host the PHP `api/` and MySQL database on a PHP-compatible service, then:
+```sh
+npm install --no-save --package-lock=false playwright-core
+node smoke.cjs
+```
 
-1. Set `apiBaseUrl` in `config.js` to the backend origin (for example, `https://api.example.com`; do not include `/api`).
-2. Configure the PHP backend's `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` environment variables.
-3. Set `CORS_ALLOWED_ORIGIN` on the PHP backend to the exact Vercel site origin, such as `https://your-project.vercel.app`.
-4. Redeploy the frontend to publish the new configuration.
+Run `npm run build` to create the static site in `dist/`. For a new Vercel project, import the repository with the root directory selected. The included configuration builds the frontend and publishes `dist/`. To update an existing deployment from the CLI, link to the existing project with `vercel link` before running `vercel --prod`.
 
-**Security:** the current API has no authentication. CORS only controls browser access; it does not stop direct API requests. Do not expose real fleet or personal data publicly until authentication and authorization have been added or the backend has been access-restricted. Keep database credentials on the PHP server and never put them in `config.js`.
-
+The static deployment contains only the frontend. Shared storage requires a separately hosted PHP API and MySQL database.
